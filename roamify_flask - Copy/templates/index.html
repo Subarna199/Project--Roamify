@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roamify — Smart Trip Cost Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink:     #0d1117;
+    --cream:   #f5f0e8;
+    --sand:    #e8dfc8;
+    --gold:    #c9a84c;
+    --gold-lt: #e8c96a;
+    --teal:    #2a7f7f;
+    --muted:   #6b7280;
+    --card-bg: #ffffff;
+    --radius:  16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+  header {
+    background: var(--ink); color: var(--cream);
+    padding: 20px 40px; display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,.35);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.7rem; }
+  .logo span { color: var(--gold); }
+  .tagline { font-size: .8rem; color: #9ca3af; letter-spacing: .12em; text-transform: uppercase; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--ink) 0%, #1a2a3a 60%, #0d2020 100%);
+    color: var(--cream); padding: 72px 40px 64px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem,5vw,3.8rem); line-height: 1.1; margin-bottom: 16px; position: relative; }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero p { font-size: 1.05rem; color: #b0bec5; max-width: 520px; margin: 0 auto; line-height: 1.7; position: relative; }
+
+  main { max-width: 1140px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  .card {
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: 0 8px 48px rgba(0,0,0,.1); padding: 40px;
+    margin-bottom: 48px; border-top: 4px solid var(--gold);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: 1.5rem;
+    margin-bottom: 28px; display: flex; align-items: center; gap: 10px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 28px; }
+  label { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 12px 14px; border: 1.5px solid #e5e7eb;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: .95rem;
+    background: var(--cream); transition: border-color .2s, box-shadow .2s;
+    outline: none; color: var(--ink);
+  }
+  input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,127,127,.12); }
+
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 28px; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 600;
+    cursor: pointer; transition: transform .15s, filter .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 4px 16px rgba(42,127,127,.35); }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-secondary { background: var(--ink); color: var(--cream); }
+  .btn-secondary:hover { filter: brightness(1.3); }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-gold:hover { filter: brightness(1.1); }
+
+  #results { animation: fadeUp .4s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+  .result-hero {
+    background: linear-gradient(135deg, var(--teal) 0%, #1a5555 100%);
+    color: #fff; border-radius: var(--radius); padding: 36px; margin-bottom: 28px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+  }
+  .result-hero .city-name { font-family: 'Playfair Display', serif; font-size: 2.2rem; }
+  .result-hero .total-amount { font-family: 'Playfair Display', serif; font-size: 3rem; line-height: 1; color: var(--gold-lt); }
+
+  .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .breakdown-item {
+    background: var(--card-bg); border-radius: 12px; padding: 20px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06); border-left: 4px solid var(--gold); transition: transform .15s;
+  }
+  .breakdown-item:hover { transform: translateY(-3px); }
+  .breakdown-item .b-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+  .breakdown-item .b-amount { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+  .breakdown-item .b-icon { font-size: 1.4rem; margin-bottom: 8px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--ink); color: var(--cream); }
+  th { padding: 13px 16px; text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+  td { padding: 14px 16px; font-size: .9rem; border-bottom: 1px solid #f0ede5; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #faf8f3; }
+
+  .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: .75rem; font-weight: 700; }
+  .rank-1 { background: var(--gold); color: var(--ink); }
+  .rank-2 { background: #c0c0c0; color: var(--ink); }
+  .rank-3 { background: #cd7f32; color: #fff; }
+  .rank-other { background: #e5e7eb; color: var(--muted); }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 600; background: #e8f5f5; color: var(--teal); }
+  .cheapest { background: #d4edda; color: #155724; }
+
+  .bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--teal); transition: width .6s ease; }
+
+  .dest-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-top: 28px; }
+  .dest-card {
+    background: var(--ink); color: var(--cream); border-radius: 14px;
+    padding: 22px 18px; cursor: pointer; transition: transform .15s, box-shadow .15s; position: relative; overflow: hidden;
+  }
+  .dest-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.2); }
+  .dest-card .d-city { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 4px; }
+  .dest-card .d-cur { font-size: .75rem; color: var(--gold); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+
+
+  .loading { text-align: center; padding: 32px; color: var(--muted); font-size: 1.1rem; }
+  footer { background: var(--ink); color: #6b7280; text-align: center; padding: 24px; font-size: .82rem; }
+  footer span { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Roam<span>ify</span></div>
+  <div class="tagline">Smart Trip Cost Planner</div>
+</header>
+
+<div class="hero">
+  <h1>Plan smarter.<br/><em>Travel further.</em></h1>
+  <p>Compare flight prices, hotel costs, food, and activities across destinations — no surprises, just smart choices.</p>
+</div>
+
+<main>
+
+  <!-- ── TRIP CALCULATOR ── -->
+  <div class="card">
+    <div class="section-title"><div class="dot"></div> Trip Cost Calculator</div>
+    <div class="form-grid">
+      <div>
+        <label>Destination</label>
+        <select id="citySelect">
+          <option value="">Loading cities...</option>
+        </select>
+      </div>
+      <div>
+        <label>Travelers</label>
+        <input type="number" id="travelers" value="2" min="1" max="20"/>
+      </div>
+      <div>
+        <label>Nights</label>
+        <input type="number" id="nights" value="7" min="1" max="90"/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calculate()">✈ Calculate Cost</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('results').innerHTML=''">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div id="results"></div>
+
+  <!-- ── COMPARE ── -->
+  <div class="card">
+    <div class="section-title"><div class="dot"></div> Compare All Destinations</div>
+    <div class="btn-row" style="margin-bottom:20px">
+      <div>
+        <label>Travelers</label>
+        <input type="number" id="cmpTravelers" value="2" min="1" max="20" style="width:120px"/>
+      </div>
+      <div>
+        <label>Nights</label>
+        <input type="number" id="cmpNights" value="7" min="1" max="90" style="width:120px"/>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn btn-primary" onclick="compareAll()">Compare All →</button>
+      </div>
+    </div>
+    <div id="compareTable"><div class="loading">Hit "Compare All" to rank destinations by cost.</div></div>
+  </div>
+
+
+  <!-- ── DEST CARDS ── -->
+  <div>
+    <div class="section-title"><div class="dot"></div> All Destinations in Database</div>
+    <div class="dest-cards" id="destCards"><div class="loading">Loading...</div></div>
+  </div>
+
+</main>
+
+<footer>Roamify &copy; 2025 — Powered by <span>Flask + SQLite</span> · Destination data managed by Roamify team.</footer>
+
+<script>
+const EMOJIS = {
+  Paris:"🗼", Tokyo:"⛩️", "New York":"🗽", Bali:"🌴",
+  Dubai:"🏙️", Barcelona:"🏖️", London:"🎡", Rome:"🏛️",
+  Bangkok:"🛕", Sydney:"🦘", Amsterdam:"🌷", Istanbul:"🕌"
+};
+
+function emoji(city) { return EMOJIS[city] || "📍"; }
+function fmt(n) { return "$" + Number(n).toLocaleString("en-US", {minimumFractionDigits:0, maximumFractionDigits:0}); }
+
+// ── Load cities into dropdown & cards ────────────────────────────────────
+async function loadDestinations() {
+  const res  = await fetch("/api/destinations");
+  const data = await res.json();
+
+  // Dropdown
+  const sel = document.getElementById("citySelect");
+  sel.innerHTML = '<option value="">— pick a city —</option>';
+  data.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.destination_city;
+    opt.textContent = `${emoji(d.destination_city)} ${d.destination_city}`;
+    sel.appendChild(opt);
+  });
+
+  // Destination cards
+  const cards = document.getElementById("destCards");
+  cards.innerHTML = data.map(d => `
+    <div class="dest-card" onclick="selectCity('${d.destination_city}')">
+      <div style="font-size:1.8rem">${emoji(d.destination_city)}</div>
+      <div class="d-city">${d.destination_city}</div>
+      <div class="d-cur">${d.currency}</div>
+      <div style="margin-top:10px;font-size:.75rem;color:#6b7280">Click to calculate →</div>
+    </div>
+  `).join("");
+}
+
+function selectCity(city) {
+  document.getElementById("citySelect").value = city;
+  document.querySelector(".card").scrollIntoView({behavior:"smooth"});
+}
+
+// ── Calculate ─────────────────────────────────────────────────────────────
+async function calculate() {
+  const city      = document.getElementById("citySelect").value;
+  const travelers = document.getElementById("travelers").value;
+  const nights    = document.getElementById("nights").value;
+  if (!city) { alert("Please select a destination."); return; }
+
+  const res  = await fetch(`/api/calculate?city=${encodeURIComponent(city)}&travelers=${travelers}&nights=${nights}`);
+  const d    = await res.json();
+  if (d.error) { alert(d.error); return; }
+
+  const items = [
+    { label:"Flights",    icon:"✈️",  amount: d.breakdown.flights   },
+    { label:"Hotel",      icon:"🏨",  amount: d.breakdown.hotel     },
+    { label:"Food",       icon:"🍜",  amount: d.breakdown.food      },
+    { label:"Transport",  icon:"🚌",  amount: d.breakdown.transport },
+    { label:"Activities", icon:"🎭",  amount: d.breakdown.activity  },
+  ];
+
+  document.getElementById("results").innerHTML = `
+    <div class="result-hero">
+      <div>
+        <div style="font-size:.85rem;opacity:.6;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Your Trip</div>
+        <div class="city-name">${emoji(d.city)} ${d.city}</div>
+        <div style="margin-top:8px;opacity:.7;font-size:.9rem">${d.travelers} traveler${d.travelers>1?"s":""} · ${d.nights} nights · ${d.currency}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.8rem;opacity:.7;text-transform:uppercase;letter-spacing:.1em">Estimated Total</div>
+        <div class="total-amount">${fmt(d.total)}</div>
+        <div style="opacity:.75;font-size:.9rem;margin-top:4px">${fmt(d.per_person)} per person</div>
+      </div>
+    </div>
+    <div class="breakdown-grid">
+      ${items.map(i=>`
+        <div class="breakdown-item">
+          <div class="b-icon">${i.icon}</div>
+          <div class="b-label">${i.label}</div>
+          <div class="b-amount">${fmt(i.amount)}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ── Compare ───────────────────────────────────────────────────────────────
+async function compareAll() {
+  const travelers = document.getElementById("cmpTravelers").value;
+  const nights    = document.getElementById("cmpNights").value;
+  document.getElementById("compareTable").innerHTML = '<div class="loading">Calculating...</div>';
+
+  const res  = await fetch(`/api/compare?travelers=${travelers}&nights=${nights}`);
+  const rows = await res.json();
+  const max  = rows.length ? rows[rows.length-1].total : 1;
+
+  document.getElementById("compareTable").innerHTML = `
+    <table>
+      <thead><tr><th>#</th><th>City</th><th>Currency</th><th>Total</th><th>Per Person</th><th>Cost Bar</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map((r,i)=>`
+          <tr>
+            <td><span class="rank-badge ${i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"rank-other"}">${i+1}</span></td>
+            <td style="font-weight:600">${emoji(r.city)} ${r.city}</td>
+            <td><span class="pill">${r.currency}</span></td>
+            <td style="font-family:'Playfair Display',serif;font-size:1.1rem">${fmt(r.total)}</td>
+            <td style="color:var(--muted)">${fmt(r.per_person)}</td>
+            <td style="min-width:120px"><div class="bar-wrap"><div class="bar" style="width:${Math.round(r.total/max*100)}%"></div></div></td>
+            <td>${i===0?'<span class="pill cheapest">Best Deal</span>':""}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadDestinations();
+compareAll();
+</script>
+</body>
+</html>

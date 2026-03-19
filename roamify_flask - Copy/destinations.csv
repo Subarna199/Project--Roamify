@@ -1,0 +1,7 @@
+destination_city,start_date,end_date,num_travelers,avg_flight_price,avg_hotel_price_per_night,nights,avg_daily_food_cost,local_transport_daily_cost,activity_avg_cost,currency
+Paris,2025-06-01,2025-06-08,2,520,180,7,65,15,120,EUR
+Tokyo,2025-07-10,2025-07-18,2,890,110,8,45,10,95,JPY
+New York,2025-08-05,2025-08-10,3,310,220,5,80,20,150,USD
+Bali,2025-09-12,2025-09-20,2,670,55,8,20,8,60,IDR
+Dubai,2025-10-01,2025-10-07,2,480,200,6,60,18,110,AED
+Barcelona,2025-05-10,2025-05-17,2,430,140,7,50,12,90,EUR
